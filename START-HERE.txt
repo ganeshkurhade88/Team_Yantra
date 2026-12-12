@@ -1,0 +1,20 @@
+VIHANG DRONE CLUB   /   PRATIYOGITA 01   /   MAZE DUEL
+
+Open Team-Guide.pdf. Your team chooses its own approach.
+Use your assigned team ID wherever T03 appears.
+
+Open a Linux terminal in this extracted Maze-Duel folder. Run the copy
+command ONCE. Running it again could overwrite your work.
+
+    cp -n team.py T03.py
+    python3 qualify.py T03.py --seeds 9 12 27
+    python3 duel.py T03.py T03.py --seed 9
+
+The blank template waits. Both bots should stand still until you write code.
+Open replay.html and press Start if the replay does not open automatically.
+Rerun the Python commands after edits. Reload the replay to view a new run.
+
+Submit only your team's Python file to the organizer by 3:10 PM IST.
+
+Enter (4,4) to collect automatically. Check s["token"] on the next turn.
+Return to your own starting cell to finish. No pickup or drop command is needed.
