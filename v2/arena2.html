@@ -1,0 +1,138 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pratiyogita • Maze Duel (hidden token variant)</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b111c;color:#eef5ff;margin:0;font:16px system-ui}
+main{max-width:1120px;margin:auto;padding:2vh 3vw}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #354355;padding-bottom:1.5vh}
+small{font:bold 12px monospace;letter-spacing:2px;color:#97b1d2}
+h1,h2,p{margin:5px 0}h1{font-size:clamp(23px,4vw,38px)}
+section{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,1fr);align-items:center;gap:4vw;margin:2vh 0}
+canvas{width:min(100%,68vh);margin:auto;display:block}
+article{background:#141f30;border-left:4px solid;padding:14px;margin:16px 0;border-radius:5px;overflow-wrap:anywhere}
+#blue{color:#61ceff}#orange{color:#ff995c}
+p{color:#becde2;font-size:14px}
+#status{font-size:clamp(19px,3vw,32px);font-weight:bold;color:#fee08a}
+button,select{border:0;border-radius:7px;padding:11px 14px;font:600 15px system-ui;cursor:pointer;background:#23344d;color:white}
+#play{color:#0a1421;background:#89ebc4;min-width:90px}
+input{flex:1;min-width:32px;accent-color:#89ebc4}
+#clock{font:700 30px monospace}
+@media(max-width:660px){section{display:block}canvas{width:min(100%,48vh)}article{display:inline-block;vertical-align:top;width:48%;padding:7px}h2{font-size:17px}footer{gap:5px}button,select{padding:8px}}
+</style>
+<main>
+<header><div><small>VIHANG DRONE CLUB</small><h1>Pratiyogita / Maze Duel</h1></div><div id="clock"></div></header>
+<section>
+<canvas width="900" height="900" aria-label="Maze with blue and orange autonomous robots"></canvas>
+<aside><small id="round"></small><div id="status"></div>
+<article id="blue"></article>
+<article id="orange"></article>
+<p>Each robot's gold token is hidden at one of the small marked spots (the other robot's token is the mirror cell). Find it, then return to your coloured base. A gold block marks a carrier.</p>
+</aside></section>
+<footer><button id="play">Start</button><button id="reset">Reset</button><input type="range" min="0" value="0" aria-label="Turn"><select aria-label="Speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></footer>
+</main>
+<script>
+const match=MATCH_DATA;
+const $=selector=>document.querySelector(selector);
+const ctx=$('canvas').getContext('2d');
+const colors=['#61ceff','#ff995c'];
+const slider=$('input'), end=match.frames.length-1;
+slider.max=end;
+let turn=0,timer=null;
+function project(x,y,z=0){
+  return [450+48*(x-y),170+34*(x+y)-68*z];
+}
+function face(points,fill){
+  ctx.beginPath();
+  points.forEach(([x,y,z],i)=>{
+    const [u,v]=project(x,y,z);
+    if(i===0)ctx.moveTo(u,v);
+    else ctx.lineTo(u,v);
+  });
+  ctx.closePath();
+  ctx.fillStyle=fill;
+  ctx.fill();
+}
+function block(x,y,z,w,d,h,top,left,right){
+  const a=x-w/2, b=x+w/2, c=y-d/2, e=y+d/2, t=z+h;
+  face([[a,e,z],[b,e,z],[b,e,t],[a,e,t]],left);
+  face([[b,c,z],[b,e,z],[b,e,t],[b,c,t]],right);
+  face([[a,c,t],[a,e,t],[b,e,t],[b,c,t]],top);
+}
+const floorSet=new Set(match.floor.map(p=>p.join(',')));
+function scene(frame){
+  ctx.clearRect(0,0,900,900);
+  block(4.5,4.5,-.25,9,9,.24,'#33475f','#253449','#192639');
+  for(let depth=0;depth<=16;depth++){
+    for(let col=0;col<9;col++){
+      const row=depth-col;
+      if(row<0||row>8)continue;
+      const x=col+.5, y=row+.5;
+      if(!floorSet.has([col,row].join(','))){
+        block(x,y,0,.98,.98,.6,'#8197ae','#4a617e','#374e68');
+        continue;
+      }
+      const base=row===4 && (col===0||col===8);
+      block(x,y,0,.975,.975,.015,base?colors[col/8]:'#152537','#182a3b','#182a3b');
+      const owners=[0,1].filter(i=>match.tokens[i][0]===col&&match.tokens[i][1]===row);
+      if(owners.length){
+        const pad=owners.length===2?['#ffcf48','#a8750c','#b48722']:(owners[0]?['#ff995c','#9a5a30','#7d4724']:['#61ceff','#2f7fa6','#25678a']);
+        block(x,y,.02,.65,.65,.04,...pad);
+        block(x,y,.06,.36,.36,.21,'#ffed92','#e9a528','#b78628');
+      }else if(match.marks.some(m=>m[0]===col&&m[1]===row)){
+        block(x,y,.02,.34,.34,.02,'#5d7da3','#334a66','#2a3e56');
+      }
+      const here=[0,1].filter(i=>frame.pos[i][0]===col&&frame.pos[i][1]===row);
+      for(const i of here){
+        const size=here.length===2?.58:1;
+        const offset=here.length===2?(i?.22:-.22):0;
+        const u=x+offset,v=y-offset;
+        const heading=frame.heading[i];
+        const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][heading];
+        const z=(frame.token[i]||owners.length)&&owners.length?.28:.04;
+        for(const sign of [-1,1]){
+          block(u+sign*dy*.31*size,v-sign*dx*.31*size,z,
+            (dx?.46:.17)*size,(dy?.46:.17)*size,.2,'#586b80','#09111e','#060913');
+        }
+        block(u,v,z+.08,.58*size,.58*size,.23,colors[i],'#24517b','#233950');
+        const shape=[[.26,0],[-.16,.17],[-.16,-.17]];
+        face(shape.map(([a,b])=>[u+(a*dx-b*dy)*size,v+(a*dy+b*dx)*size,z+.32]),'#0b1521');
+        if(frame.token[i])block(u-.19*dx*size,v-.19*dy*size,z+.32,.16,.16,.15,'#ffe98c','#fbb429','#bb8315');
+      }
+    }
+  }
+}
+
+function draw(){
+  const frame=match.frames[turn];
+  slider.value=turn;
+  $('#clock').textContent=(120-turn/2).toFixed(1)+'s';
+  $('#round').textContent='MAZE '+match.seed+'   /   TURN '+turn;
+  $('#status').textContent=turn===end?match.result:turn?'Race in progress':'Ready to race';
+  scene(frame);
+  colors.forEach((color,i)=>{
+    const panel=$(i?'#orange':'#blue');
+    const name=document.createElement('h2'), detail=document.createElement('p');
+    name.textContent=(i?'Orange · ':'Blue · ')+match.names[i];
+    detail.textContent=match.sensors[i].join(' + ')+' · '+(frame.token[i]?'Returning':'Searching')+(frame.blocked[i]?' · Blocked':'');
+    panel.replaceChildren(name,detail);
+  });
+}
+function pause(){
+  clearInterval(timer);timer=null;
+  $('#play').textContent=turn===end?'Replay':turn?'Resume':'Start';
+}
+function play(){
+  if(turn===end)turn=0;
+  draw();
+  $('#play').textContent='Pause';
+  timer=setInterval(()=>{turn++;draw();if(turn===end)pause()},500/Number($('select').value));
+}
+$('#play').onclick=()=>timer?pause():play();
+$('#reset').onclick=()=>{turn=0;pause();draw()};
+slider.oninput=()=>{turn=Number(slider.value);pause();draw()};
+$('select').onchange=()=>{if(timer){pause();play()}};
+draw();
+</script>
