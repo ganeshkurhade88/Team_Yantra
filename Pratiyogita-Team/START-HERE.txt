@@ -1,0 +1,56 @@
+VIHANG DRONE CLUB  /  PRATIYOGITA
+Team practice  •  One robot, two mazes, one controller
+
+1. Extract the whole folder. Use Python 3.10+ and a browser.
+2. In a terminal in this folder, start the practice dashboard.
+   Linux or macOS    python3 practice.py
+   Windows           py practice.py
+   If the browser stays closed, open the URL printed in the terminal.
+3. Press Run both. The same bot runs on Maze 1 and then Maze 2.
+   Pause, Step or change speed. At 1× each turn lasts half a second.
+   The starter turns right at walls. Expect time limits until you add
+   navigation. Time limit means 240 turns elapsed, not a controller error.
+4. Copy team.py to your assigned ID, e.g. T01.py. Add all five names
+   and contributions. Edit your own copy, then start it with
+   python3 practice.py T01.py      (Windows: py practice.py T01.py)
+   Save your edits and press Run both to reload that local file.
+   Linux users can also click Choose .py. Reselect it after editing.
+   To check both runs in the terminal, add --check to the command.
+   To stop the dashboard, press Ctrl+C in the terminal.
+5. Submit only the tested T01.py (use your actual team ID). The organizer
+   loads that same file into the testbench. No other files are required.
+
+MISSION
+Start on the blue home cell. Enter the gold centre cell to collect the
+token automatically, then return to the SAME blue cell to finish.
+There is no second exit, opposing robot, pickup or drop command.
+
+Practice       Start AND exit       Token
+Maze 1  9×9       (0,4)             (4,4)
+Maze 2 27×27      (0,13)            (13,13)
+
+Top left is (0,0). East increases x. South increases y. Start facing east.
+Your bot gets fresh memory each run. There is no board-size field in s.
+Use the same controller on both boards. The dashboard map, distance and
+trial order are for spectators. They are not inputs to your controller.
+Competition layouts can differ. Do not hardcode a route.
+
+CONTROLLER
+Write decide(s) and declare SENSORS in the team file. Return exactly
+one action per call. F moves ahead one cell. L or R rotates 90 degrees
+without moving. W waits. Each action takes one turn.
+Free readings: turn (0 onwards), start (heading on turn 0 only), blocked
+(previous forward move failed), token (True once the centre was reached).
+Choose unique sensor names for up to three points total.
+ front    1    Number of clear cells ahead, capped at 3.
+ sides    1    [left, right] booleans, True if adjacent cell is clear.
+ compass  1    0 north, 1 east, 2 south, 3 west.
+ odom     1    [dx, dy] measured from your own starting cell.
+ scan     2    [left, front, right] clear distances, each capped at 3.
+
+Use standard Python, with no prompts, manual control, hidden maps, seeds,
+file or network access, extra processes or simulator changes. Startup limit
+2 seconds, each response 250 ms. Use only your own trusted controller.
+Linux uses the organizer's restricted Python worker and needs libseccomp2.
+On other platforms the local file runs without Linux isolation. Some imports
+may work there but be unavailable in the organizer's Linux worker.

@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pratiyogita · Team practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1018;color:#edf3fb;font:14px system-ui,sans-serif;--line:#263441;--muted:#96aabd;--mint:#66edc1;--blue:#59b4ff;--orange:#ffa360}
+header,.row,nav,.between{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,header{justify-content:space-between}header{padding:17px 4%;background:#101822;border-bottom:1px solid var(--line)}main{max-width:1440px;margin:auto;padding:18px 3%}h1{font-size:20px;margin:0;letter-spacing:-.5px}h2{font-size:15px;margin:0}small,.label,th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:650}b,code,.mono,td{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,select,input,.file{background:#1b2836;border:1px solid #344556;padding:10px 14px;border-radius:8px;color:inherit;font:600 13px system-ui;cursor:pointer}button:hover,.file:hover{border-color:#7f98af}button:disabled{opacity:.45;cursor:default}input{width:95px;cursor:text;font-family:monospace}button.primary,.active{color:#092a23;background:var(--mint);border-color:transparent}.primary{min-width:112px}.sub{color:var(--muted);font-size:12px}.panel{border:1px solid var(--line);border-radius:14px;background:#101923;padding:16px;min-width:0}
+#setup{margin:0 0 14px}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:15px}.dot{display:inline-block;width:8px;height:8px;border-radius:100%;background:currentColor;margin-right:6px}#state{color:var(--mint);font:600 13px monospace}#files{display:flex;gap:8px;flex-wrap:wrap}.file{max-width:204px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-block}.file input{display:none}.file:hover{background:#26394a}
+#board{width:min(100%,70vh);min-width:min(100%,340px);margin:2px auto}svg{display:block;width:100%}.arena{display:flex;flex-direction:column;justify-content:space-between}.line{height:4px;border-radius:4px;background:#263443;margin:12px 0;overflow:hidden}#progress{background:var(--mint);height:100%}.stack{display:flex;flex-direction:column;gap:12px;min-width:0}.card{border-top:2px solid var(--team);padding:14px 17px}.team{color:var(--team);font-size:17px;font-weight:700;overflow-wrap:anywhere}.pill{border:1px solid #354456;padding:5px 9px;border-radius:20px;font-size:11px;color:#c5d3de}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.stats b{display:block;font-size:19px;margin-top:4px}.sensors{font-size:12px;color:#c1d2e2;display:flex;gap:10px;flex-wrap:wrap}.sensors b{color:var(--team)}.action{font:600 13px monospace}.log{flex:1}#events{overflow:auto;height:138px;margin-top:10px}.entry{border-top:1px solid var(--line);display:grid;grid-template-columns:45px 1fr 1fr;font:12px monospace;gap:6px;padding:8px 0}#msg{color:#ffbd91;overflow-wrap:anywhere;margin-bottom:10px}#msg:empty{display:none}#scores{margin-bottom:12px;overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.logo{width:37px}.key{color:#f4d36b}.controls{border-top:1px solid var(--line);padding-top:13px}.note{margin-top:14px;line-height:1.6}#finish{color:var(--mint);font-weight:700}#title{font-size:22px}nav{gap:5px}nav button:not(.active){background:none;border-color:transparent;color:var(--muted)}
+@media(max-width:870px){.grid{grid-template-columns:1fr}#board{width:min(100%,520px)}.stats b{font-size:16px}header{gap:15px}.panel{padding:12px}main{padding:12px}button,select,input,.file{padding:9px}.stats small{letter-spacing:0}}
+#mazeBox{margin-bottom:14px}.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;margin-bottom:10px}.slots button,.slots select,.slots input{padding:7px 9px}.slots input{width:126px}.slots .row{margin-top:10px;gap:6px}.slots .panel{padding:12px}.slots .chosen{border-color:var(--mint)}.slots small{letter-spacing:.4px}.slots select{flex:1}#scope{padding:9px} [hidden]{display:none!important}
+#arena:fullscreen{width:100vw;height:100vh;background:#101923;border:0;border-radius:0}
+#arena:fullscreen #board{width:min(95vw,calc(100vh - 164px));min-width:0}
+#arena:fullscreen .controls{justify-content:center}
+#route{color:#a9bbcc;font-size:13px;margin:2px 0 15px}
+#home{color:var(--blue);font-weight:700}#goal{color:#ffdb67;font-weight:700}
+#runs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#runs div{padding:12px;border:1px solid var(--line);background:#121e2b;border-radius:10px}
+#runs b{display:block;margin-top:5px;font-size:13px}
+#runs small{font-size:10px}#fileName{color:var(--blue);max-width:250px;overflow-wrap:anywhere}
+#setup{gap:14px}#pick{cursor:pointer}#board{width:min(100%,60vh)}
+#arena:fullscreen #board{width:min(95vw,calc(100vh - 180px))}
+</style>
+<header><div class="brand"><svg class="logo" viewBox="0 0 40 40"><path stroke="#66edc1" stroke-width="4" fill="none" d="M4 36V4H36V26H14V14H26M24 36H36"/></svg><div><h1>Pratiyogita</h1><small>Vihang Drone Club</small></div></div><b style="color:var(--mint)">TEAM PRACTICE</b><span id="state">● READY</span></header>
+<main><div class="between panel" id="setup"><div class="row"><span id="fileName">team.py</span><button hidden id="pick">Choose .py</button><input type="file" id="file" accept=".py" hidden><button hidden id="local">Use local file</button></div>
+<div class="row"><span class="sub">Maze 1 · 9 × 9　→　Maze 2 · 27 × 27</span><button id="start" class="primary">▶ Run both</button></div></div>
+<div id="route"><span id="home">Start / Exit (0,4)</span>　→　<span id="goal">◆ Collect token (4,4)</span>　→　Return to the same blue cell</div><div id="msg" role="alert"></div><div class="grid"><section class="panel arena" id="arena"><div><div class="between"><div><small id="round">Maze 1</small><h2 id="title">Solo practice</h2></div><div style="text-align:right"><div id="finish"></div><b id="turn">000 / 240</b> <small>turns</small></div></div><div class="line"><div id="progress"></div></div></div>
+<div id="board"></div><div class="between controls"><div class="row"><button id="pause">Pause</button><button id="step">Step →</button><button id="expand">Full screen</button><button id="reset">↺ Reset</button></div><div class="row"><span id="clock" class="mono">0.0 s</span><select id="speed" aria-label="Race speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option><option value="20">20×</option><option value="100">Max</option></select></div></div></section>
+<aside class="stack"><div id="runs"><div><small>Maze 1 · 9 × 9</small><b id="r9">Ready</b></div><div><small>Maze 2 · 27 × 27</small><b id="r27">Ready</b></div></div><div class="between"><h2>Live telemetry</h2><span class="sub">After each turn</span></div><div id="cards" class="stack"></div><section class="panel log"><div class="between"><h2>Action log</h2><button id="export">↓ Telemetry CSV</button></div><div id="events"></div></section></aside></div>
+<div class="sub note">Each maze starts with fresh memory. The starter demonstrates motion and can reach the turn limit. An unfinished run still counts as a valid practice attempt.<br><span id="hint">Edit your controller and run again.</span> The distance shown is referee feedback. Submit just your team’s .py file.</div></main>
+<script>
+const $=id=>document.getElementById(id), colors=['#59b4ff','#ffa360'],esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let size=9,entry=null,selectedFile=null,localName='',jobs=[],job=0,historyFrames=[],floor=[],live=false,active=false,waiting=false,timer,logs=[],paths=[],last=null
+const labels={F:'Forward',R:'Right',L:'Left',W:'Wait','-':'Ready'},dirs=['N','E','S','W']
+async function api(op,data={}){
+ const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,size,...data})})
+ if(!r.ok)throw Error('Session unavailable. Restart practice.py.')
+ const out=await r.json();if(out.error)throw Error(out.error);return out
+}
+function state(text){$('state').textContent='● '+text}
+function controls(){
+ for(const id of ['file','pick','local','start'])$(id).disabled=active||waiting
+ $('pause').disabled=!active
+ $('pause').textContent=live?'Ⅱ Pause':'▶ Resume'
+ $('reset').disabled=waiting&&!active
+ $('step').disabled=!active||live||waiting
+ $('export').disabled=!logs.length
+}
+function board(f){
+ if(f.floor){
+ const cells=new Set(floor.map(p=>p.join(',')))
+ const mid=(size-1)/2,span=size*50+60
+ let html='<svg viewBox="-50 -50 '+span+' '+span+'" aria-label="'+size+' by '+size+' live arena" role="img"><defs><pattern id="wall" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#0a111a"/><path d="M0 0V12" stroke="#202f3f" stroke-width="2"/></pattern></defs>'
+ for(let x=0;x<size;x++){
+ html+='<g font-size="29" text-anchor="middle" fill="#8299ae" font-family="monospace"><text x="'+(x*50+25)+'" y="-12">'+x+'</text><text x="-26" y="'+(x*50+34)+'">'+x+'</text></g>'
+ for(let y=0;y<size;y++){
+ let home=y==mid&&x==0,token=x==mid&&y==mid
+ let col=token?'#f2d16a':home?colors[0]:'#314254'
+ html+='<g transform="translate('+x*50+' '+y*50+')"><rect x="2" y="2" width="46" height="46" rx="7" fill="'+(home||token?col+'22':cells.has(x+','+y)?'#2d4359':'url(#wall)')+'" stroke="'+col+'" stroke-width="'+(home||token?2:1)+'"/>'
+ if(token)html+='<path d="M25 10L39 25L25 40L11 25Z" fill="#ffda70"/><path d="M25 17L32 25L25 33L18 25Z" fill="#765717"/>'
+ if(home)html+='<rect x="0" y="0" width="50" height="50" fill="none" stroke="#79caff" stroke-width="5"/><path d="M11 25L25 12L39 25V37H11Z" fill="none" stroke="'+col+'" stroke-width="2"/>'
+ html+='</g>'
+ }}
+ $('board').innerHTML=html+'<g id="motion"></g></svg>'
+ }
+ let html=''
+ paths.forEach((p,i)=>{if(p.length>1)html+='<polyline points="'+p.map(([x,y])=>[x*50+25+i*4-2,y*50+25+i*4-2].join(',')).join(' ')+'" fill="none" stroke="'+colors[i]+'" opacity=".66" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'})
+ let shared=f.bots.length===2&&String(f.bots[0].pos)==String(f.bots[1].pos)
+ f.bots.forEach((b,i)=>{let [x,y]=b.pos
+ html+='<g transform="translate('+(x*50+25+(shared?(i?11:-11):0))+' '+(y*50+25)+') scale('+(shared ? 0.64 : 1)+')"><circle r="22" fill="'+colors[i]+'" stroke="'+(b.token?'#ffdb67':'#071420')+'" stroke-width="3"/><path d="M0 -17L14 12L0 6L-14 12Z" fill="#0a1a27" transform="rotate('+b.heading*90+')"/></g>'})
+ $('motion').innerHTML=html
+}
+function draw(f){
+ last=f;board(f)
+ $('turn').textContent=String(f.turn).padStart(3,'0')+' / 240'
+ $('progress').style.width=f.turn/2.4+'%';$('clock').textContent=(f.turn*.5).toFixed(1)+' s'
+ $('finish').textContent=f.result||''
+ $('cards').innerHTML=f.bots.map((b,i)=>{
+ const stats=[['Position',b.pos.join(', ')],['Heading',dirs[b.heading]],['Distance',b.distance??'—'],['Blocked',b.blocks]]
+ return '<section class="panel card" style="--team:'+colors[i]+'"><div class="between"><span class="team"><span class="dot"></span>'+esc(b.name)+'</span><span class="pill '+(b.token?'key':'')+'">'+(b.token?(f.result=='Finished'?'◆ Home':'◆ Return home'):'◇ To centre')+'</span></div><div class="stats">'+stats.map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div><div class="between"><span class="action">'+labels[b.action]+(b.blocked?' · blocked':'')+'</span><span class="sub">'+b.steps+' moves · '+b.time+' ms</span></div><div class="line"></div><div class="sensors">'+(Object.entries(b.sensors).map(([k,v])=>'<span>'+esc(k)+' <b>'+esc(JSON.stringify(v))+'</b></span>').join('')||'No readings')+'</div></section>'
+ }).join('')
+ $('events').innerHTML=historyFrames.length?historyFrames.slice(-35).reverse().map(r=>'<div class="entry"><span class="sub">'+String(r.turn).padStart(3,'0')+'</span>'+r.bots.map((b,i)=>'<span style="color:'+colors[i]+'">'+(b.blocked?'Blocked':labels[b.action])+' · '+b.pos.join(',')+(b.token?' ◆':'')+'</span>').join('')+'</div>').join(''):'<p class="sub">Start a run to see actions here.</p>'
+}
+function csv(name,data){
+ let blob=new Blob([data.map(r=>r.map(v=>'"'+String(v).replace(/^[\s]*[=+@-]/,m=>"'"+m).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'})
+ let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+function fail(e){live=false;active=false;waiting=false;clearTimeout(timer);state('STOPPED');$('msg').textContent=e.message;controls();api('stop').catch(()=>{})}
+function frame(f){
+ if(f.floor){floor=f.floor;historyFrames=[];paths=f.bots.map(b=>[b.pos])}
+ else{
+  historyFrames.push(f)
+  let b=f.bots[0]
+  paths[0].push(b.pos)
+  logs.push([size,f.turn,b.name,b.action,...b.pos,dirs[b.heading],b.token,b.blocked,b.steps,b.distance,b.time,JSON.stringify(b.sensors),f.result])
+  $('r'+size).textContent=(f.result||'Running')+' · '+f.turn+' turns'
+ }
+ draw(f)
+}
+function layout(n){
+ size=n
+ const mid=(n-1)/2
+ $('home').textContent='Start / Exit (0,'+mid+')'
+ $('goal').textContent='◆ Collect token ('+mid+','+mid+')'
+ $('round').textContent=n==9?'MAZE 1 / 2':'MAZE 2 / 2'
+ $('title').textContent=n+' × '+n+' solo practice'
+}
+function clearRun(){
+ $('msg').textContent='';logs=[]
+ $('r9').textContent=$('r27').textContent='Ready'
+
+}
+async function preview(){
+ waiting=true;controls();clearRun()
+ try{
+  await api('stop')
+  layout(9)
+  frame(await api('preview'))
+  waiting=false;state('READY');controls()
+ }catch(e){fail(e)}
+}
+async function begin(){
+ layout(jobs[job])
+ $('r'+size).textContent='Running'
+ frame(await api('start',{entry,newBatch:job===0}))
+}
+function schedule(){clearTimeout(timer);if(live&&active&&!waiting)timer=setTimeout(tick,500/Number($('speed').value))}
+async function start(){
+ if(waiting||active)return
+ try{
+  clearRun();waiting=true;controls()
+  if(selectedFile){
+   if(!/\.py$/i.test(selectedFile.name)||selectedFile.size>100000)throw Error('Choose a .py file of at most 100 KB.')
+   entry={name:selectedFile.name,code:await selectedFile.text()}
+  }else entry=null
+  jobs=[9,27];job=0;active=live=true;state('STARTING')
+  await begin();waiting=false;state('LIVE');controls();schedule()
+ }catch(e){fail(e)}
+}
+async function tick(){
+ if(waiting||!active)return
+ waiting=true;controls()
+ try{
+  const f=await api('step');frame(f)
+  if(f.result){
+    if(++job<jobs.length)await begin()
+    else{live=active=false;state('COMPLETE')}
+  }
+  waiting=false;controls();schedule()
+ }catch(e){fail(e)}
+}
+$('export').onclick=()=>csv('practice',[['size','turn','team','action','x','y','heading','token','blocked','moves','remaining','response_ms','sensors','result'],...logs])
+$('expand').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await $('arena').requestFullscreen()}
+ catch(e){$('msg').textContent='Use F11 to enlarge this browser window.'}
+}
+document.onfullscreenchange=()=>{$('expand').textContent=document.fullscreenElement?'Exit full screen':'Full screen'}
+$('pause').onclick=()=>{live=!live;state(live?'LIVE':'PAUSED');controls();schedule()}
+$('step').onclick=tick;$('start').onclick=start
+$('reset').onclick=async()=>{live=false;clearTimeout(timer);while(waiting)await new Promise(r=>setTimeout(r,20));active=false;await preview()}
+
+$('pick').onclick=()=>{$('file').value='';$('file').click()}
+$('file').onchange=async()=>{
+ if(!$('file').files.length)return
+ selectedFile=$('file').files[0]
+ $('fileName').textContent=selectedFile.name
+ $('local').hidden=false
+ $('hint').textContent='Choose the file again after editing it.'
+ await preview()
+}
+$('local').onclick=async()=>{
+ selectedFile=null;$('fileName').textContent=localName;$('local').hidden=true
+ $('hint').textContent='The local file reloads each time you press Run.'
+ await preview()
+}
+async function init(){
+ try{
+  waiting=true;controls()
+  const info=await api('info')
+  localName=info.name;$('fileName').textContent=localName
+  $('pick').hidden=!info.upload
+  $('hint').textContent='The local file reloads each time you press Run.'
+  await preview()
+ }catch(e){fail(e)}
+}
+init()
+</script></html>
